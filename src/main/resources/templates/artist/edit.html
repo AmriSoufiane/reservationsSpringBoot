@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+
+<head>
+    <title>Modification d'un artiste</title>
+    <style>
+        .fieldError {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+    <div layout:fragment="content">
+
+        <h2>Modifier un artiste</h2>
+
+        <form th:action="@{/artists/{id}/edit(id=${artist.id})}"
+              th:object="${artist}"
+              th:method="put">
+
+            <div>
+                <label>Identifiant :</label>
+                <span th:text="${artist.id}"></span>
+            </div>
+
+            <div>
+                <label for="firstname">Prénom :</label>
+                <input type="text" th:field="*{firstname}"
+                       maxlength="60" required>
+
+                <p class="fieldError"
+                   th:if="${#fields.hasErrors('firstname')}"
+                   th:errors="*{firstname}"></p>
+            </div>
+
+            <div>
+                <label for="lastname">Nom :</label>
+                <input type="text" th:field="*{lastname}"
+                       maxlength="60" required>
+
+                <p class="fieldError"
+                   th:if="${#fields.hasErrors('lastname')}"
+                   th:errors="*{lastname}"></p>
+            </div>
+
+            <div>
+                <button type="submit">Modifier</button>
+                <button type="reset">Réinitialiser</button>
+                <a th:href="@{/artists/{id}(id=${artist.id})}">
+                    Annuler
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+</body>
+</html>

@@ -6,9 +6,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.server.ResponseStatusException;
+
+import jakarta.validation.Valid;
 
 import be.icc.bxl.reservations.model.Artist;
 import be.icc.bxl.reservations.service.ArtistService;
@@ -43,5 +48,42 @@ public class ArtistController {
         model.addAttribute("title", "Fiche d'un artiste");
 
         return "artist/show";
+    }
+
+    @GetMapping("/artists/{id}/edit")
+    public String edit(Model model, @PathVariable("id") long id) {
+
+        Artist artist = service.getArtist(id);
+
+        if (artist == null) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Artiste introuvable");
+        }
+
+        model.addAttribute("artist", artist);
+
+        return "artist/edit";
+    }
+
+    @PutMapping("/artists/{id}/edit")
+    public String update(
+            @Valid @ModelAttribute("artist") Artist artist,
+            BindingResult bindingResult,
+            @PathVariable("id") long id) {
+
+        if (service.getArtist(id) == null) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Artiste introuvable");
+        }
+
+        artist.setId(id);
+
+        if (bindingResult.hasErrors()) {
+            return "artist/edit";
+        }
+
+        service.updateArtist(id, artist);
+
+        return "redirect:/artists/" + id;
     }
 }

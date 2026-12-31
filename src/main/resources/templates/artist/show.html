@@ -16,6 +16,9 @@
         </h2>
 
         <nav>
+			<a th:href="@{/artists/{id}/edit(id=${artist.id})}">
+			    Modifier l'artiste
+			</a>
             <a th:href="@{/artists}">Retour à la liste</a>
         </nav>
 

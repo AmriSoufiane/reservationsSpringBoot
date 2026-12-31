@@ -18,6 +18,7 @@
                 <tr>
                     <th>Prénom</th>
                     <th>Nom</th>
+					<th>Actions</th>
                 </tr>
             </thead>
 
@@ -29,6 +30,11 @@
                            th:href="@{/artists/{id}(id=${artist.id})}">
                         </a>
                     </td>
+					<td>
+					    <a th:href="@{/artists/{id}/edit(id=${artist.id})}">
+					        Modifier
+					    </a>
+					</td>
                 </tr>
             </tbody>
         </table>
