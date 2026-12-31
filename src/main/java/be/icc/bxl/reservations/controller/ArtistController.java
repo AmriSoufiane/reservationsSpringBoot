@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 
@@ -71,29 +72,37 @@ public class ArtistController {
     public String update(
             @Valid @ModelAttribute("artist") Artist artist,
             BindingResult bindingResult,
-            @PathVariable("id") long id) {
+            @PathVariable("id") long id,
+            Model model,
+            RedirectAttributes redirAttrs) {
 
         if (service.getArtist(id) == null) {
             throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Artiste introuvable");
+                    HttpStatus.NOT_FOUND, "Artiste introuvable");
         }
 
         artist.setId(id);
 
         if (bindingResult.hasErrors()) {
+            model.addAttribute("errorMessage",
+                    "Échec de la modification de l'artiste !");
+
             return "artist/edit";
         }
 
         service.updateArtist(id, artist);
 
-        return "redirect:/artists/" + id;
+        redirAttrs.addFlashAttribute("successMessage",
+                "Artiste modifié avec succès.");
+
+        return "redirect:/artists/" + artist.getId();
     }
     @GetMapping("/artists/create")
     public String create(Model model) {
 
-        Artist artist = new Artist("", "");
-
-        model.addAttribute("artist", artist);
+        if (!model.containsAttribute("artist")) {
+            model.addAttribute("artist", new Artist("", ""));
+        }
 
         return "artist/create";
     }
@@ -101,26 +110,41 @@ public class ArtistController {
     @PostMapping("/artists/create")
     public String store(
             @Valid @ModelAttribute("artist") Artist artist,
-            BindingResult bindingResult) {
+            BindingResult bindingResult,
+            Model model,
+            RedirectAttributes redirAttrs) {
 
         if (bindingResult.hasErrors()) {
+            model.addAttribute("errorMessage",
+                    "Échec de la création de l'artiste !");
+
             return "artist/create";
         }
 
         artist.setId(null);
         service.addArtist(artist);
 
+        redirAttrs.addFlashAttribute("successMessage",
+                "Artiste créé avec succès.");
+
         return "redirect:/artists/" + artist.getId();
     }
     @DeleteMapping("/artists/{id}")
-    public String delete(@PathVariable("id") long id) {
+    public String delete(
+            @PathVariable("id") long id,
+            RedirectAttributes redirAttrs) {
 
-        if (service.getArtist(id) == null) {
-            throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Artiste introuvable");
+        Artist existing = service.getArtist(id);
+
+        if (existing != null) {
+            service.deleteArtist(id);
+
+            redirAttrs.addFlashAttribute("successMessage",
+                    "Artiste supprimé avec succès.");
+        } else {
+            redirAttrs.addFlashAttribute("errorMessage",
+                    "Échec de la suppression de l'artiste !");
         }
-
-        service.deleteArtist(id);
 
         return "redirect:/artists";
     }

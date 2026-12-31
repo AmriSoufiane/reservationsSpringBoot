@@ -2,21 +2,43 @@
 <html lang="fr"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+
 <head>
     <meta charset="UTF-8">
+
     <title layout:title-pattern="$LAYOUT_TITLE - $CONTENT_TITLE">
         Projet Réservations
     </title>
+
     <th:block layout:fragment="css"></th:block>
 </head>
+
 <body>
 
     <div th:replace="~{fragments/header :: header}"></div>
 
     <div class="container">
+
+        <!-- Zone de notification -->
+        <div id="notification" layout:fragment="notification">
+
+            <div th:if="${successMessage}"
+                 class="alert alert-success">
+                <p th:text="${successMessage}"></p>
+            </div>
+
+            <div th:if="${errorMessage}"
+                 class="alert alert-danger">
+                <p th:text="${errorMessage}"></p>
+            </div>
+
+        </div>
+
+        <!-- Contenu principal -->
         <div layout:fragment="content">
             Contenu principal
         </div>
+
     </div>
 
     <div th:replace="~{fragments/footer :: footer}"></div>
