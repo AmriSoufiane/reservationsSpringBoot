@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+
 import jakarta.validation.Valid;
 
 import be.icc.bxl.reservations.model.Artist;
@@ -109,5 +111,17 @@ public class ArtistController {
         service.addArtist(artist);
 
         return "redirect:/artists/" + artist.getId();
+    }
+    @DeleteMapping("/artists/{id}")
+    public String delete(@PathVariable("id") long id) {
+
+        if (service.getArtist(id) == null) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Artiste introuvable");
+        }
+
+        service.deleteArtist(id);
+
+        return "redirect:/artists";
     }
 }

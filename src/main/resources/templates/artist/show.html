@@ -19,6 +19,13 @@
 			<a th:href="@{/artists/{id}/edit(id=${artist.id})}">
 			    Modifier l'artiste
 			</a>
+			<form th:action="@{/artists/{id}(id=${artist.id})}"
+			      th:method="delete"
+			      onsubmit="return confirm('Confirmer la suppression ?');">
+
+			    <button type="submit">Supprimer</button>
+
+			</form>
             <a th:href="@{/artists}">Retour à la liste</a>
         </nav>
 

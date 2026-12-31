@@ -22,7 +22,7 @@
                 <tr>
                     <th>Prénom</th>
                     <th>Nom</th>
-					<th>Actions</th>
+					<th colspan="2">Actions</th>
                 </tr>
             </thead>
 
@@ -38,6 +38,15 @@
 					    <a th:href="@{/artists/{id}/edit(id=${artist.id})}">
 					        Modifier
 					    </a>
+					</td>
+					<td>
+					    <form th:action="@{/artists/{id}(id=${artist.id})}"
+					          th:method="delete"
+					          onsubmit="return confirm('Confirmer la suppression ?');">
+
+					        <button type="submit">Supprimer</button>
+
+					    </form>
 					</td>
                 </tr>
             </tbody>
