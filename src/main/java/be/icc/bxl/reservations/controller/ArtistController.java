@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.server.ResponseStatusException;
-
+import org.springframework.web.bind.annotation.PostMapping;
 import jakarta.validation.Valid;
 
 import be.icc.bxl.reservations.model.Artist;
@@ -85,5 +85,29 @@ public class ArtistController {
         service.updateArtist(id, artist);
 
         return "redirect:/artists/" + id;
+    }
+    @GetMapping("/artists/create")
+    public String create(Model model) {
+
+        Artist artist = new Artist("", "");
+
+        model.addAttribute("artist", artist);
+
+        return "artist/create";
+    }
+
+    @PostMapping("/artists/create")
+    public String store(
+            @Valid @ModelAttribute("artist") Artist artist,
+            BindingResult bindingResult) {
+
+        if (bindingResult.hasErrors()) {
+            return "artist/create";
+        }
+
+        artist.setId(null);
+        service.addArtist(artist);
+
+        return "redirect:/artists/" + artist.getId();
     }
 }
